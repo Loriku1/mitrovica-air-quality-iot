@@ -1,4 +1,4 @@
-CREATE TABLE IF NOT EXISTS measurements (
+CREATE TABLE IF NOT EXISTS ingestion_measurements (
     id UUID PRIMARY KEY,
     sensor_id VARCHAR(100) NOT NULL,
     pm25 NUMERIC(10, 2) NOT NULL,
@@ -22,5 +22,5 @@ CREATE INDEX IF NOT EXISTS idx_outbox_unpublished
 ON outbox_events (created_at)
 WHERE published_at IS NULL;
 
-CREATE INDEX IF NOT EXISTS idx_measurements_sensor
-ON measurements (sensor_id, measured_at DESC);
+CREATE INDEX IF NOT EXISTS idx_ingestion_measurements_sensor
+ON ingestion_measurements (sensor_id, measured_at DESC);

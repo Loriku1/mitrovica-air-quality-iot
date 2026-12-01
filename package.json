@@ -12,7 +12,8 @@
     "dev:storage": "tsx watch services/storage-service/src/index.ts",
     "dev:alert": "tsx watch services/alert-service/src/index.ts",
     "dev:all": "concurrently \"npm:dev:ingestion\" \"npm:dev:storage\" \"npm:dev:alert\"",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "build": "tsc --noEmit false"
   },
   "repository": {
     "type": "git",

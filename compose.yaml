@@ -1,4 +1,4 @@
-﻿services:
+services:
   database:
     image: timescale/timescaledb:2.17.2-pg16
     container_name: airquality-database
@@ -35,6 +35,81 @@
       interval: 10s
       timeout: 5s
       retries: 5
+
+  ingestion-service:
+    image: airquality-ingestion:f3
+    build:
+      context: .
+      dockerfile: services/ingestion-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      INGESTION_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/ingestion_db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+    ports:
+      - "3101:3101"
+    depends_on:
+      database:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3101/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+
+  storage-service:
+    image: airquality-storage:f3
+    build:
+      context: .
+      dockerfile: services/storage-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      STORAGE_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/storage_db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+    ports:
+      - "3102:3102"
+    depends_on:
+      database:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3102/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  alert-service:
+    image: airquality-alert:f3
+    build:
+      context: .
+      dockerfile: services/alert-service/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV: production
+      ALERT_DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@database:5432/alert_db
+      RABBITMQ_URL: amqp://${RABBITMQ_USER}:${RABBITMQ_PASSWORD}@rabbitmq:5672
+      STORAGE_SERVICE_URL: http://storage-service:3102
+    ports:
+      - "3103:3103"
+    depends_on:
+      database:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      storage-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3103/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
 volumes:
   postgres_data:

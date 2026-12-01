@@ -140,16 +140,18 @@ compose_anchor_healthcheck() { # a ka ndonjë bllok x-… me ankor që përmban 
 }
 # service_healthcheck SHËRBIMI : healthcheck në compose (blloku, ankor) ose HEALTHCHECK në Dockerfile
 service_healthcheck() {
-  local x=$1 C n b D; C=$(compose_file)
-  D=$(dockerfile_of "$x"); [ -n "$D" ] && grep -qiE '^[ \t]*HEALTHCHECK[ \t]' "$D" && return 0
+  local x=$1 C D
+  C=$(compose_file)
+  D=$(dockerfile_of "$x")
+
+  if [ -n "$D" ] && grep -qiE '^[ \t]*HEALTHCHECK[ \t]' "$D"; then
+    return 0
+  fi
+
   [ -n "$C" ] || return 1
-  for n in $(compose_services "$C"); do
-    case "$n" in *"$x"*) ;; *) compose_svc_block "$C" "$n" | grep -q "services/$x" || continue ;; esac
-    b=$(compose_svc_block "$C" "$n")
-    printf '%s\n' "$b" | grep -qE '^[ \t]+healthcheck:' && return 0
-    printf '%s\n' "$b" | grep -qE '^[ \t]+<<:' && compose_anchor_healthcheck "$C" && return 0
-  done
-  return 1
+
+  compose_svc_block "$C" "$x" |
+    grep -qE '^[ \t]+healthcheck:'
 }
 compose_args() { # argumentet e -f/--env-file për docker compose
   COMPOSE_ARGS=(-f "$(compose_file)")
@@ -211,7 +213,7 @@ wf_has() { local f; for f in $(workflows); do grep -qiE -e "$1" "$f" && return 0
 wf_tabs() { local f; for f in $(workflows); do grep -qP '^\t' "$f" 2>/dev/null && return 0; done; return 1; }
 
 # ---------- git ----------
-git_root_here() { git rev-parse --git-dir >/dev/null 2>&1 && [ "$(git rev-parse --show-toplevel 2>/dev/null)" = "$(pwd -P)" ]; }
+git_root_here() { git rev-parse --git-dir >/dev/null 2>&1 && [ -z "$(git rev-parse --show-prefix 2>/dev/null)" ]; }
 tag_check() { # $1 = f1..f7
   if ! git_root_here; then
     soft "kjo dosje nuk është rrënja e një repoje Git: tag-u $1 nuk u kontrollua" "git init, commit, pastaj git tag $1 && git push origin $1"
