@@ -13,7 +13,8 @@
     "dev:alert": "tsx watch services/alert-service/src/index.ts",
     "dev:all": "concurrently \"npm:dev:ingestion\" \"npm:dev:storage\" \"npm:dev:alert\"",
     "typecheck": "tsc --noEmit",
-    "build": "tsc --noEmit false"
+    "build": "tsc --noEmit false",
+    "test": "bash scripts/ci-test.sh"
   },
   "repository": {
     "type": "git",

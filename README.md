@@ -1,5 +1,4 @@
-@'
-# Mitrovica Air Quality – IoT Platform
+# Mitrovica Air Quality - IoT Platform
 
 An IoT-based air quality monitoring platform designed to monitor PM2.5 and PM10 pollution levels across Mitrovica, Kosovo.
 
@@ -91,4 +90,5 @@ Planned for subsequent development:
 - Transactional outbox and idempotent consumers.
 - Kubernetes deployment.
 - Prometheus, Grafana and OpenTelemetry monitoring.
-'@ | Set-Content README.md -Encoding utf8
+
+CI/CD workflow: actions/workflows/ci-cd.yml
