@@ -60,7 +60,6 @@ jobs:
               exit 1
             fi
           done
-            - name: Run integration tests
       - name: Run integration tests
         env:
           POSTGRES_USER: airquality
