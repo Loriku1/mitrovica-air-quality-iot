@@ -131,21 +131,10 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Configure Docker for KIND
-        shell: bash
-        run: |
-          sudo mkdir -p /etc/docker
-          if [ -f /etc/docker/daemon.json ]; then
-            sudo jq '.features["containerd-snapshotter"] = false' /etc/docker/daemon.json | sudo tee /etc/docker/daemon.json.tmp > /dev/null
-            sudo mv /etc/docker/daemon.json.tmp /etc/docker/daemon.json
-          else
-            echo '{"features":{"containerd-snapshotter":false}}' | sudo tee /etc/docker/daemon.json
-          fi
-          sudo systemctl restart docker
-          docker info
       - name: Setup KIND cluster
         uses: helm/kind-action@v1.12.0
         with:
+          version: v0.27.0
           cluster_name: mitrovica-iot
           node_image: kindest/node:v1.32.2
 
