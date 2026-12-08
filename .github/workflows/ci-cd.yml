@@ -60,7 +60,17 @@ jobs:
               exit 1
             fi
           done
+            - name: Run integration tests
       - name: Run integration tests
+        env:
+          POSTGRES_USER: airquality
+          POSTGRES_PASSWORD: ${{ format('ci-{0}-{1}-postgres', github.run_id, github.run_attempt) }}
+          RABBITMQ_USER: airquality
+          RABBITMQ_PASSWORD: ${{ format('ci-{0}-{1}-rabbit', github.run_id, github.run_attempt) }}
+          INGESTION_DATABASE_URL: ${{ format('postgresql://airquality:ci-{0}-{1}-postgres@localhost:5432/ingestion_db', github.run_id, github.run_attempt) }}
+          STORAGE_DATABASE_URL: ${{ format('postgresql://airquality:ci-{0}-{1}-postgres@localhost:5432/storage_db', github.run_id, github.run_attempt) }}
+          ALERT_DATABASE_URL: ${{ format('postgresql://airquality:ci-{0}-{1}-postgres@localhost:5432/alert_db', github.run_id, github.run_attempt) }}
+          RABBITMQ_URL: ${{ format('amqp://airquality:ci-{0}-{1}-rabbit@localhost:5672', github.run_id, github.run_attempt) }}
         run: npm test
   build:
     name: Build and Push Docker Images
