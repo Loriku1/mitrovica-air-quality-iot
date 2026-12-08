@@ -64,3 +64,32 @@ The automated test verifies application Deployment rollback in an isolated KIND 
 It does not roll back PostgreSQL data, database schema migrations, or persistent volumes.
 
 Database changes require a separate backup and migration strategy.
+
+## 7. Rollback Demonstration – GitHub Actions
+
+The automated rollback test was successfully executed in the GitHub Actions CI/CD pipeline.
+
+The test performed the following operations:
+
+1. Saved the currently deployed ingestion image.
+2. Deployed an intentionally invalid image.
+3. Confirmed that the invalid deployment failed.
+4. Executed `kubectl rollout undo`.
+5. Verified that the original image was restored.
+6. Executed the end-to-end smoke test after rollback.
+
+### Verified execution output
+
+```text
+SUCCESS: Invalid deployment was detected.
+deployment.apps/ingestion-service rolled back
+deployment "ingestion-service" successfully rolled out
+
+Restored image:
+ghcr.io/loriku1/mitrovica-air-quality-ingestion:e4c6ead13e3b73aedcff1ab53a08d849fc4f6682
+
+SUCCESS: End-to-End Smoke Test PASSED
+SUCCESS: ROLLBACK TEST PASSED
+```
+
+The test confirms that Kubernetes can recover from an unsuccessful application deployment and restore the previous working image without manually recreating the deployment.
