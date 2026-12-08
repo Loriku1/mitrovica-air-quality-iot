@@ -49,7 +49,17 @@ jobs:
 
       - name: TypeScript type check
         run: npm run typecheck
-
+      - name: Verify CI environment variables
+        shell: bash
+        run: |
+          for name in POSTGRES_USER POSTGRES_PASSWORD RABBITMQ_USER RABBITMQ_PASSWORD INGESTION_DATABASE_URL STORAGE_DATABASE_URL ALERT_DATABASE_URL RABBITMQ_URL; do
+            if printenv "$name" > /dev/null; then
+              echo "$name is SET"
+            else
+              echo "::error::$name is MISSING"
+              exit 1
+            fi
+          done
       - name: Run integration tests
         run: npm test
   build:
