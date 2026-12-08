@@ -30,7 +30,10 @@ jobs:
     env:
       POSTGRES_USER: airquality
       RABBITMQ_USER: airquality
-
+      INGESTION_DATABASE_URL: ${{ format('postgresql://airquality:ci-{0}-{1}-postgres@localhost:5432/ingestion_db', github.run_id, github.run_attempt) }}
+      STORAGE_DATABASE_URL: ${{ format('postgresql://airquality:ci-{0}-{1}-postgres@localhost:5432/storage_db', github.run_id, github.run_attempt) }}
+      ALERT_DATABASE_URL: ${{ format('postgresql://airquality:ci-{0}-{1}-postgres@localhost:5432/alert_db', github.run_id, github.run_attempt) }}
+      RABBITMQ_URL: ${{ format('amqp://airquality:ci-{0}-{1}-rabbit@localhost:5672', github.run_id, github.run_attempt) }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
